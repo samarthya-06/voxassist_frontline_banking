@@ -27,11 +27,11 @@ async def _db_status() -> dict:
     try:
         await get_client().admin.command("ping")
         return {"status": "ok", "database": settings.mongodb_db}
-    except Exception as exc:
+    except Exception:
         return {
             "status": "degraded",
             "database": settings.mongodb_db,
-            "message": str(exc),
+            "message": "MongoDB ping failed",
         }
 
 

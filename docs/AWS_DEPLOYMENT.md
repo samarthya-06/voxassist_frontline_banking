@@ -258,18 +258,13 @@ python deploy/scripts/seed_demo_data.py
 
 ```bash
 curl https://api.ACTUAL_DOMAIN.com/health
-curl -X POST https://api.ACTUAL_DOMAIN.com/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"staff1","password":"<configured-password>"}'
 ```
 
 Install `wscat` where Node is available:
 
 ```bash
 npm install -g wscat
-TOKEN=$(curl -s -X POST https://api.ACTUAL_DOMAIN.com/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"staff1","password":"<configured-password>"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
+# Set TOKEN from an authenticated session for your provisioned test user.
 wscat -c "wss://api.ACTUAL_DOMAIN.com/ws/session/test-verify?token=$TOKEN"
 ```
 

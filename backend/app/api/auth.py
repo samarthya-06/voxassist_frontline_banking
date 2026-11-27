@@ -2,10 +2,10 @@
 
 from datetime import datetime, timedelta, timezone
 
+import bcrypt
 import jwt
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from passlib.hash import bcrypt
 from pydantic import BaseModel
 
 from ..core.config import settings
@@ -18,22 +18,14 @@ JWT_SECRET = settings.jwt_secret
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRY_HOURS = 8
 
-# Local/demo users. Production must authenticate against MongoDB users.
-DEMO_USERS = {
-    "staff1": {"password": "<configured-password>", "role": "staff", "name": "Priya Sharma", "branch": "Central District", "desk_id": "FD-01"},
-    "staff2": {"password": "<configured-password>", "role": "staff", "name": "Rohan Mehta", "branch": "Central District", "desk_id": "FD-02"},
-    "staff3": {"password": "<configured-password>", "role": "staff", "name": "Neha Iyer", "branch": "Central District", "desk_id": "FD-03"},
-    "staff4": {"password": "<configured-password>", "role": "staff", "name": "Amit Kulkarni", "branch": "Central District", "desk_id": "FD-04"},
-    "staff5": {"password": "<configured-password>", "role": "staff", "name": "Farah Khan", "branch": "Central District", "desk_id": "FD-05"},
-    "manager1": {"password": "<configured-password>", "role": "manager", "name": "Anil Deshmukh", "branch": "Central District"},
-}
-
-
-def _verify_password(plain: str, stored: str) -> bool:
-    """Compare password — supports both bcrypt hashes and plain-text demo passwords."""
-    if stored.startswith("$2b$") or stored.startswith("$2a$"):
-        return bcrypt.verify(plain, stored)
-    return plain == stored
+def _verify_password(plain: str, stored: str | None) -> bool:
+    if not isinstance(stored, str) or not stored.startswith(("$2b$", "$2a$", "$2y$")):
+        return False
+    try:
+        password = plain.encode("utf-8")
+        return len(password) <= 72 and bcrypt.checkpw(password, stored.encode("ascii"))
+    except ValueError:
+        return False
 
 
 class LoginRequest(BaseModel):
@@ -60,28 +52,10 @@ class UserInfo(BaseModel):
 
 @auth_router.post("/login", response_model=LoginResponse)
 async def login(body: LoginRequest):
-    db_user = await repository.get_user(body.username)
-    canonical_username = body.username
-    if db_user is not None:
-        user = db_user
-        canonical_username = user.get("username", body.username)
-    elif settings.seed_demo_users or settings.seed_demo_data:
-        user = DEMO_USERS.get(body.username)
-        if user is None:
-            employee_aliases = {
-                "104851": "staff1",
-                "104852": "staff2",
-                "104853": "staff3",
-                "104854": "staff4",
-                "104855": "staff5",
-                "200100": "manager1",
-            }
-            canonical_username = employee_aliases.get(body.username, body.username)
-            user = DEMO_USERS.get(canonical_username)
-    else:
-        user = None
-    if not user or not _verify_password(body.password, user["password"]):
+    user = await repository.get_user(body.username)
+    if not user or not _verify_password(body.password, user.get("password")):
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    canonical_username = user.get("username", body.username)
 
     payload = {
         "sub": canonical_username,

@@ -7,25 +7,6 @@ never connects to the backend, and even if it did, the RAG brain is empty.
 
 ---
 
-## STEP 1 — EMERGENCY (do these before anything else)
-
-### 1a. Rotate your Sarvam API key
-Your `SARVAM_API_KEY` was committed in `backend/.env` inside the zip.
-Anyone who touched this repo can use it or has already burned it.
-
-1. Log into https://app.sarvam.ai → API Keys → Revoke the old key → Create new key
-2. Same for MongoDB: Atlas dashboard → Database Access → Reset password for `voxassist` user
-
-### 1b. Remove .env from git history
-```bash
-# Install BFG: https://rtyley.github.io/bfg-repo-cleaner/
-bfg --delete-files .env
-git reflog expire --expire=now --all && git gc --prune=now --aggressive
-git push origin --force
-```
-
----
-
 ## STEP 2 — FIX THE SILENT KIOSK (core bugs)
 
 ### Fix A: Consolidate env vars [P0 — kiosk can't reach backend]

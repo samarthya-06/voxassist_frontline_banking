@@ -55,10 +55,10 @@ async def ensure_indexes() -> None:
         db = get_db()
         await get_client().admin.command("ping")
         _mongo_available = True
-        logger.info("MongoDB connected: %s/%s", settings.mongodb_uri, settings.mongodb_db)
+        logger.info("MongoDB connected to database %s", settings.mongodb_db)
     except (ConfigurationError, PyMongoError, ServerSelectionTimeoutError) as exc:
         _mongo_available = False
-        logger.warning("MongoDB unavailable — using in-memory fallback: %s", exc)
+        logger.warning("MongoDB unavailable — using in-memory fallback (%s)", type(exc).__name__)
         return
 
     # ── users ─────────────────────────────────────────────────────────────

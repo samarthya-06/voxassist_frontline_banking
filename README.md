@@ -54,16 +54,19 @@ Optional Mongo web UI:
 docker compose up -d mongo-express
 ```
 
-Mongo Express runs at `http://localhost:8081`. On backend startup, VoxAssist creates the required indexes and seeds demo users:
-
-- `staff1` / `<configured-password>`
-- `manager1` / `<configured-password>`
+Mongo Express runs at `http://localhost:8081`. On backend startup, VoxAssist creates the required indexes. To seed local demo
+accounts, set `SEED_DEMO_USERS=true` and choose distinct values for
+`DEMO_STAFF_PASSWORD` and `DEMO_MANAGER_PASSWORD` in your ignored `.env`.
+Use the configured staff password with `staff1` and the configured manager
+password with `manager1`. Login requires an active MongoDB user with a bcrypt
+password hash. Reset existing plaintext passwords to bcrypt hashes before those
+accounts can sign in. Seeding only creates missing users.
 
 Trusted RAG content lives in `backend/data/kb`. The backend indexes these files into persistent ChromaDB at `CHROMA_PERSIST_DIR` and uses retrieval before Sarvam answers policy questions. If MongoDB, ChromaDB, or Sarvam is unavailable, the backend falls back gracefully to local in-memory/session behavior and deterministic trusted KB excerpts.
 
 ## Environment
 
-Copy `backend/.env.example` to `backend/.env` when adding real providers.
+Copy `.env.example` to `.env` and set a unique `JWT_SECRET` before starting the backend.
 
 ```bash
 SARVAM_API_KEY=

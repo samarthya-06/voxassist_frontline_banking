@@ -13,6 +13,12 @@ frontend/.env*
 !frontend/.env.example
 deploy/aws/.env*
 !deploy/aws/.env.example
+deploy/aws/deploy-values.env
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
 scratch/
 .vscode/
 .DS_Store

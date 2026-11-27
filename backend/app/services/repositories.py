@@ -5,6 +5,7 @@ import re
 import uuid
 from datetime import date, datetime, time, timedelta
 
+import bcrypt
 from pymongo.errors import PyMongoError, ServerSelectionTimeoutError
 
 from ..core.config import settings
@@ -55,10 +56,23 @@ class SessionRepository:
             self._seed_demo_sessions()
 
     async def _seed_demo_users(self) -> None:
+        configured = (settings.demo_staff_password, settings.demo_manager_password)
+        if not all(configured):
+            logger.warning("Demo user seeding requires DEMO_STAFF_PASSWORD and DEMO_MANAGER_PASSWORD")
+            return
+        staff_password, manager_password = (password.get_secret_value() for password in configured)
+        if staff_password == manager_password or any(
+            not password.strip() or len(password.encode("utf-8")) > 72
+            for password in (staff_password, manager_password)
+        ):
+            logger.warning("Demo passwords must be distinct, nonblank, and at most 72 bytes")
+            return
+        staff_hash = bcrypt.hashpw(staff_password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
+        manager_hash = bcrypt.hashpw(manager_password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
         users = [
             {
                 "username": "staff1",
-                "password": "<configured-password>",
+                "password": staff_hash,
                 "role": "staff",
                 "name": "Priya Sharma",
                 "branch": "Central District",
@@ -70,7 +84,7 @@ class SessionRepository:
             },
             {
                 "username": "staff2",
-                "password": "<configured-password>",
+                "password": staff_hash,
                 "role": "staff",
                 "name": "Rohan Mehta",
                 "branch": "Central District",
@@ -82,7 +96,7 @@ class SessionRepository:
             },
             {
                 "username": "staff3",
-                "password": "<configured-password>",
+                "password": staff_hash,
                 "role": "staff",
                 "name": "Neha Iyer",
                 "branch": "Central District",
@@ -94,7 +108,7 @@ class SessionRepository:
             },
             {
                 "username": "staff4",
-                "password": "<configured-password>",
+                "password": staff_hash,
                 "role": "staff",
                 "name": "Amit Kulkarni",
                 "branch": "Central District",
@@ -106,7 +120,7 @@ class SessionRepository:
             },
             {
                 "username": "staff5",
-                "password": "<configured-password>",
+                "password": staff_hash,
                 "role": "staff",
                 "name": "Farah Khan",
                 "branch": "Central District",
@@ -118,7 +132,7 @@ class SessionRepository:
             },
             {
                 "username": "manager1",
-                "password": "<configured-password>",
+                "password": manager_hash,
                 "role": "manager",
                 "name": "Anil Deshmukh",
                 "branch": "Central District",

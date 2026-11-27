@@ -324,17 +324,17 @@ Purpose: Store staff and manager login accounts.
 | Field | Type | Description |
 |---|---|---|
 | `username` | string | Unique login username, for example `staff1` or `manager1`. |
-| `password` | string | Demo plaintext password in current implementation. Should be hashed in production. |
+| `password` | string | Bcrypt password hash. |
 | `role` | string | User role: `staff` or `manager`. |
 | `name` | string | Display name of the employee. |
 | `branch` | string | Branch name or branch context. |
 | `active` | boolean | Whether the user is active. |
 | `updatedAt` | string/datetime | Last updated timestamp. |
 
-Seeded demo users:
+Optional demo users with passwords supplied through the environment:
 
-- `staff1` / `<configured-password>`
-- `manager1` / `<configured-password>`
+- `staff1` / `DEMO_STAFF_PASSWORD`
+- `manager1` / `DEMO_MANAGER_PASSWORD`
 
 #### Session Summaries Collection (`session_summaries`)
 
@@ -655,8 +655,8 @@ Key functional areas:
 
 | Test Case | Input/Action | Expected Result |
 |---|---|---|
-| Login as staff | `staff1` / `<configured-password>` | Staff enters dashboard with valid token. |
-| Login as manager | `manager1` / `<configured-password>` | Manager can access application views. |
+| Login as staff | `staff1` / `DEMO_STAFF_PASSWORD` | Staff enters dashboard with valid token. |
+| Login as manager | `manager1` / `DEMO_MANAGER_PASSWORD` | Manager can access application views. |
 | Invalid login | Wrong password | API returns invalid credentials error. |
 | WebSocket connection | Valid token | Connection status becomes connected. |
 | Missing WebSocket token | No token | Backend closes connection with policy violation. |
